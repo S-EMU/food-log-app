@@ -131,7 +131,7 @@ h2{font-size:17px;margin:22px 0 10px}
     canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(132*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
     const W=rect.width,H=132,L=34,R=8,T=10,B=24,plotW=W-L-R,plotH=H-T-B;
     const today=dateObj(localDate(new Date())),start=new Date(today);start.setDate(start.getDate()-14);
-    const period=[];for(let i=0;i<15;i++){const d=new Date(start);d.setDate(start.getDate()+i);period.push(localDate(d));}
+    const period=[];for(let i=0;i<16;i++){const d=new Date(start);d.setDate(start.getDate()+i);period.push(localDate(d));} // 翌日分は空白として右側に余白を確保
     const vals=period.map(date=>{const r=records.find(x=>x.date===date);return r&&r[key]!==""&&r[key]!=null?Number(r[key]):null;});
     const present=vals.filter(v=>v!==null&&Number.isFinite(v));
     const latestRecord=records.find(x=>x[key]!==""&&x[key]!=null);
@@ -140,18 +140,18 @@ h2{font-size:17px;margin:22px 0 10px}
       ctx.font="10px -apple-system, sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle="#777";ctx.strokeStyle="#e9e9e9";ctx.lineWidth=1;
       for(let i=0;i<=4;i++){const v=min+step*i,y=T+plotH-(plotH*i/4);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();ctx.fillText((Math.round(v*10)/10).toFixed(Number.isInteger(v)?0:1),L-5,y);}
       // 未入力の日は飛ばし、前後の有効な測定値どうしを線で結ぶ
-      const plotted=vals.map((v,i)=>v===null?null:{x:L+(plotW*i/14),y:T+plotH-((v-min)/(max-min))*plotH}).filter(Boolean);
+      const plotted=vals.map((v,i)=>v===null?null:{x:L+(plotW*i/15),y:T+plotH-((v-min)/(max-min))*plotH}).filter(Boolean);
       ctx.strokeStyle="#222";ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
       plotted.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
-      vals.forEach((v,i)=>{if(v===null)return;const x=L+(plotW*i/14),y=T+plotH-((v-min)/(max-min))*plotH;ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();});
+      vals.forEach((v,i)=>{if(v===null)return;const x=L+(plotW*i/15),y=T+plotH-((v-min)/(max-min))*plotH;ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();});
       ctx.textBaseline="top";ctx.fillStyle="#777";
       [0,4,7,10,14].forEach(i=>{
         const d=dateObj(period[i]),label=`${d.getMonth()+1}/${d.getDate()}`;
         // 端の日付は中央揃えにせず、キャンバス内側へ向けて配置する
         if(i===0){ctx.textAlign="left";ctx.fillText(label,L,H-B+5);}
         else if(i===14){ctx.textAlign="right";ctx.fillText(label,W-R,H-B+5);}
-        else {ctx.textAlign="center";ctx.fillText(label,L+plotW*i/14,H-B+5);}
+        else {ctx.textAlign="center";ctx.fillText(label,L+plotW*i/15,H-B+5);}
       });
       const all=records.map(r=>r[key]).filter(v=>v!==""&&v!=null).map(Number).filter(Number.isFinite);
       const newest=latestRecord?Number(latestRecord[key]):null;
