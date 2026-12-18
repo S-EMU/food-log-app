@@ -129,7 +129,7 @@ h2{font-size:17px;margin:22px 0 10px}
   function chart(canvasId,statId,key,unit){
     const canvas=$(canvasId),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
     canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(132*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=rect.width,H=132,L=34,R=26,T=10,B=24,plotW=W-L-R,plotH=H-T-B;
+    const W=rect.width,H=132,L=34,R=8,T=10,B=24,plotW=W-L-R,plotH=H-T-B;
     const today=dateObj(localDate(new Date())),start=new Date(today);start.setDate(start.getDate()-14);
     const period=[];for(let i=0;i<15;i++){const d=new Date(start);d.setDate(start.getDate()+i);period.push(localDate(d));}
     const vals=period.map(date=>{const r=records.find(x=>x.date===date);return r&&r[key]!==""&&r[key]!=null?Number(r[key]):null;});
@@ -145,8 +145,13 @@ h2{font-size:17px;margin:22px 0 10px}
       plotted.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
       vals.forEach((v,i)=>{if(v===null)return;const x=L+(plotW*i/14),y=T+plotH-((v-min)/(max-min))*plotH;ctx.fillStyle="#222";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();});
-      ctx.textBaseline="top";ctx.fillStyle="#777";
-      [0,4,7,10,14].forEach(i=>{const d=dateObj(period[i]);const label=`${d.getMonth()+1}/${d.getDate()}`;const x=L+plotW*i/14;ctx.textAlign=i===0?"left":i===14?"right":"center";ctx.fillText(label,i===14?W-3:x,H-B+5);});
+      ctx.textBaseline="top";ctx.fillStyle="#777";ctx.textAlign="center";
+      [0,4,7,10,14].forEach(i=>{
+        const d=dateObj(period[i]),label=`${d.getMonth()+1}/${d.getDate()}`;
+        const half=ctx.measureText(label).width/2;
+        const x=Math.max(half+3,Math.min(W-half-3,L+plotW*i/14));
+        ctx.fillText(label,x,H-B+5);
+      });
       const all=records.map(r=>r[key]).filter(v=>v!==""&&v!=null).map(Number).filter(Number.isFinite);
       const newest=latestRecord?Number(latestRecord[key]):null;
       $(statId).textContent=`最新 ${newest===null?"--":newest.toFixed(1)+unit}　最大 ${Math.max(...present).toFixed(1)} / 最小 ${Math.min(...present).toFixed(1)}`;
