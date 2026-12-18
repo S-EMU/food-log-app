@@ -129,7 +129,7 @@ h2{font-size:17px;margin:22px 0 10px}
   function chart(canvasId,statId,key,unit){
     const canvas=$(canvasId),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
     canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(132*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-    const W=rect.width,H=132,L=34,R=8,T=10,B=24,plotW=W-L-R,plotH=H-T-B;
+    const W=rect.width,H=132,L=34,R=24,T=10,B=24,plotW=W-L-R,plotH=H-T-B;
     const today=dateObj(localDate(new Date())),start=new Date(today);start.setDate(start.getDate()-14);
     const period=[];for(let i=0;i<15;i++){const d=new Date(start);d.setDate(start.getDate()+i);period.push(localDate(d));}
     const vals=period.map(date=>{const r=records.find(x=>x.date===date);return r&&r[key]!==""&&r[key]!=null?Number(r[key]):null;});
